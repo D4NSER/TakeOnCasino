@@ -1,0 +1,28 @@
+# Project Requirements
+
+# Runtime
+Node.js (v18+)
+npm (v9+)
+
+# Backend Dependencies (server/)
+express^5.2.1
+cors^2.8.5
+dotenv^17.2.3
+prisma^5.22.0
+@prisma/client^5.22.0
+bcrypt^6.0.0
+jsonwebtoken^9.0.3
+stripe^14.x
+
+# Frontend Dependencies (client/)
+react^19.2.0
+react-dom^19.2.0
+react-router-dom^7.10.1
+axios^1.13.2
+framer-motion^12.23.25
+@stripe/stripe-js
+@stripe/react-stripe-js
+vite^7.2.4
+
+# Database
+SQLite (via Prisma)

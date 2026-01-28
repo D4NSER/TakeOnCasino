@@ -1,0 +1,313 @@
+/* Balatro-style Blackjack Theme */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.blackjack-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #1a1a1a;
+    /* Hypnotic Background */
+    background-image: 
+        repeating-radial-gradient(circle at 50% 50%, #2a2a4a 0%, #1a1a2e 10%, #000 20%);
+    background-size: 200% 200%;
+    animation: bgSwirl 60s linear infinite;
+    color: #fff;
+    font-family: 'VT323', monospace; /* Retro pixel font */
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+    image-rendering: pixelated;
+}
+
+@keyframes bgSwirl {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* CRT Scanline Overlay */
+.crt-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* Screen Shake Effect class */
+.shake-screen {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+/* Table Layout */
+.blackjack-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 120px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Score Bubbles - "Chips" style */
+.score-display {
+    background: #ff4d4d;
+    border: 4px solid #fff;
+    box-shadow: 4px 4px 0px #000;
+    padding: 5px 20px;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    transform: rotate(-2deg);
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.dealer-section, .player-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 0;
+    transition: transform 0.2s;
+}
+
+/* Cards - Thick borders, vibrant colors */
+.hand-container {
+    display: flex;
+    height: 180px;
+    justify-content: center;
+}
+
+.card-wrapper {
+    width: 120px;
+    height: 168px;
+    margin-left: -50px; /* Tight overlap */
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: bottom center;
+}
+
+.card-wrapper:first-child { margin-left: 0; }
+.card-wrapper:hover { transform: translateY(-20px) scale(1.1) rotate(2deg); z-index: 100 !important; }
+
+.playing-card {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border: 4px solid #000;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px;
+    box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+.playing-card.red { 
+    background: #ffdede;
+    color: #d32f2f; 
+    border-color: #5c0000;
+}
+
+.playing-card.black { 
+    background: #e0e0e0;
+    color: #212121; 
+    border-color: #000;
+}
+
+.card-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.card-suit-big {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 5rem;
+    opacity: 0.2;
+}
+
+.card-back {
+    width: 100%;
+    height: 100%;
+    background: #3b82f6;
+    border: 4px solid #fff;
+    border-radius: 12px;
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 20px);
+    box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: rgba(255,255,255,0.5);
+}
+
+/* Animations */
+.shake-screen {
+    animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.shake-screen-heavy {
+    animation: shakeHeavy 0.6s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+    40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes shakeHeavy {
+    10%, 90% { transform: translate3d(-3px, 1px, 0) rotate(-0.5deg); }
+    20%, 80% { transform: translate3d(5px, -1px, 0) rotate(1deg); }
+    30%, 50%, 70% { transform: translate3d(-8px, 3px, 0) rotate(-1deg); }
+    40%, 60% { transform: translate3d(8px, -3px, 0) rotate(0.5deg); }
+}
+
+/* Card Entry Animation - Fly in from right (Deck) */
+.card-enter {
+    animation: dealFromStack 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0;
+    transform: translate(100vw, -50vh) rotate(180deg) scale(0.5); /* Start far off-screen right/top */
+    pointer-events: none;
+}
+
+@keyframes dealFromStack {
+    0% { opacity: 0; transform: translate(500px, -200px) rotate(90deg) scale(0.8); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: translate(0, 0) rotate(var(--rot, 0deg)) scale(1); }
+}
+
+/* Visual Deck Stack */
+.deck-stack {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-5deg);
+    width: 120px;
+    height: 168px;
+    background: #3b82f6;
+    border: 4px solid #fff;
+    border-radius: 12px;
+    box-shadow: 
+        1px 1px 0 #1d4ed8,
+        2px 2px 0 #1d4ed8,
+        3px 3px 0 #1d4ed8,
+        4px 4px 0 #1d4ed8,
+        5px 5px 0 #1d4ed8,
+        6px 6px 10px rgba(0,0,0,0.5);
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 20px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.deck-stack::before {
+    content: "DECK";
+    transform: rotate(90deg);
+}
+
+/* Dashboard Controls - Chunky Buttons */
+.blackjack-dashboard {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    padding: 15px 30px;
+    border: 4px solid #fff;
+    border-radius: 16px;
+    display: flex;
+    gap: 15px;
+    box-shadow: 0 10px 0 #000;
+    z-index: 100;
+}
+
+.game-btn {
+    font-family: 'VT323', monospace;
+    font-size: 1.8rem;
+    padding: 10px 30px;
+    border: 4px solid rgba(0,0,0,0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    transition: all 0.1s;
+    user-select: none;
+}
+
+.btn-hit { background: #10b981; color: white; border-bottom: 8px solid #059669; }
+.btn-hit:active { transform: translateY(8px); border-bottom-width: 0; }
+
+.btn-stand { background: #ef4444; color: white; border-bottom: 8px solid #b91c1c; }
+.btn-stand:active { transform: translateY(8px); border-bottom-width: 0; }
+
+.btn-double { background: #f59e0b; color: white; border-bottom: 8px solid #d97706; }
+.btn-double:active { transform: translateY(8px); border-bottom-width: 0; }
+
+.btn-deal { 
+    background: #3b82f6; color: white; border-bottom: 8px solid #1d4ed8; 
+    font-size: 2.2rem; padding: 10px 60px;
+    animation: pulseBtn 2s infinite;
+}
+.btn-deal:active { transform: translateY(8px); border-bottom-width: 0; }
+
+@keyframes pulseBtn {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Floating Outcome Text */
+.outcome-text {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-5deg);
+    font-size: 6rem;
+    font-weight: 900;
+    color: #fbbf24;
+    text-shadow: 
+        4px 4px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000,
+        8px 8px 0 rgba(0,0,0,0.5);
+    z-index: 200;
+    animation: smashIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    border: 4px solid white;
+    padding: 10px 40px;
+    background: #ef4444;
+}
+
+@keyframes smashIn {
+    0% { transform: translate(-50%, -150%) scale(2) rotate(15deg); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(-5deg); opacity: 1; }
+}
+
+.bet-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #333;
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid #555;
+    margin-right: 20px;
+}

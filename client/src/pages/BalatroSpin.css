@@ -1,0 +1,272 @@
+/* Balatro Spin Theme */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.balatro-page {
+    min-height: 100vh;
+    background: #111;
+    background-image: 
+        repeating-linear-gradient(45deg, #1a1a2e 0, #1a1a2e 10px, #16213e 10px, #16213e 20px);
+    color: white;
+    font-family: 'VT323', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    padding-bottom: 200px;
+}
+
+/* CRT Scanlines */
+.crt-scanlines {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* Grid & Layout */
+.balatro-container {
+    display: flex;
+    gap: 40px;
+    margin-top: 50px;
+    z-index: 10;
+    align-items: flex-start;
+}
+
+/* The Joker Zone (Powerups) */
+.joker-zone {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.joker-card {
+    width: 150px;
+    height: 220px;
+    background: #222;
+    border: 4px solid #fff;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 5px 0 #000;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background-image: radial-gradient(circle, #333 10%, #222 90%);
+}
+
+.joker-card.active {
+    border-color: #fbbf24;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    animation: pulseJoker 2s infinite;
+}
+
+@keyframes pulseJoker {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.joker-name { font-size: 1.5rem; color: #fbbf24; margin-bottom: 10px; line-height: 1; }
+.joker-desc { font-size: 1rem; color: #ccc; }
+
+/* The Grid (6x6) */
+.spin-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    background: #222;
+    padding: 15px;
+    border: 8px solid #444;
+    border-radius: 16px;
+    box-shadow: 0 0 0 4px #000, 10px 10px 20px rgba(0,0,0,0.5);
+}
+
+.grid-cell {
+    width: 70px;
+    height: 70px;
+    background: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: #000;
+    border: 3px solid #ccc;
+    position: relative;
+    user-select: none;
+}
+
+.grid-cell.red { color: #ef4444; }
+.grid-cell.black { color: #000; }
+.grid-cell.special { background: #fbbf24; color: #000; border-color: #f59e0b; }
+.grid-cell.joker { background: #7c3aed; color: #fff; animation: spinJoker 2s infinite linear; }
+
+@keyframes spinJoker { 100% { transform: rotate(360deg); } }
+
+/* Cluster Win Highlight */
+.grid-cell.winner {
+    animation: bounce 0.5s infinite;
+    z-index: 10;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+    border-color: #fbbf24;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Animations */
+.shake-light { animation: shake 0.4s; }
+.shake-heavy { animation: shakeHeavy 0.6s; }
+
+/* Dashboard (reused structure but slightly different colors) */
+.balatro-dashboard {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    padding: 15px 30px;
+    border: 4px solid #3b82f6;
+    border-radius: 16px;
+    display: flex;
+    gap: 30px;
+    box-shadow: 0 10px 0 #000;
+    z-index: 100;
+    align-items: center;
+}
+
+.spin-btn-mega {
+    background: #3b82f6; 
+    border-color: #000;
+    border-bottom: 8px solid #1d4ed8;
+    color: white;
+    font-family: 'VT323';
+    font-size: 2.5rem;
+    padding: 10px 60px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.spin-btn-mega:active { transform: translateY(8px); border-bottom-width: 0; }
+.spin-btn-mega:disabled { filter: grayscale(1); transform: translateY(4px); border-bottom-width: 4px; }
+
+/* Auto Button */
+.auto-btn-balatro {
+    background: #7c3aed; 
+    color: white; 
+    border: 4px solid #000;
+    border-bottom: 6px solid #5b21b6; 
+    font-family: 'VT323';
+    font-size: 1.2rem;
+    padding: 5px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.auto-btn-balatro:active { transform: translateY(6px); border-bottom-width: 0; }
+.auto-btn-balatro.active { background: #f59e0b; border-color: #000; border-bottom-color: #d97706; }
+
+/* Rules Section */
+.rules-section {
+    width: 100%;
+    max-width: 800px;
+    background: #0f172a;
+    border: 4px solid #3b82f6;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 50px;
+    margin-bottom: 150px; /* Space for dashboard */
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+}
+
+.rules-section h2 {
+    color: #fbbf24;
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.rule-block h3 { color: #3b82f6; margin-bottom: 10px; font-size: 1.5rem; }
+.rule-block p { color: #ccc; font-size: 1.1rem; line-height: 1.4; }
+.rule-block ul { list-style: square; padding-left: 20px; color: #ccc; }
+.rule-block li { margin-bottom: 5px; }
+
+/* Modal Stuffs (Reused logic) */
+.modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.retro-modal {
+    background: #222;
+    border: 4px solid #fff;
+    padding: 30px;
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 10px 10px 0 #000;
+}
+
+.retro-modal h2 {
+    color: #fbbf24;
+    text-align: center;
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+.config-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.config-row label {
+    color: #888;
+    font-size: 1.2rem;
+}
+
+.config-row input {
+    background: #000;
+    border: 2px solid #555;
+    color: #fff;
+    font-family: 'VT323';
+    font-size: 1.5rem;
+    padding: 5px 10px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.btn-confirm, .btn-cancel {
+    flex: 1;
+    padding: 10px;
+    font-family: 'VT323';
+    font-size: 1.5rem;
+    cursor: pointer;
+    border: 4px solid rgba(0,0,0,0.3);
+}
+
+.btn-confirm { background: #10b981; color: #fff; }
+.btn-cancel { background: #ef4444; color: #fff; }

@@ -1,0 +1,296 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.mines-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #111;
+    /* Hypnotic Background (Blue/Purple for Mines) */
+    background-image: 
+        repeating-radial-gradient(circle at 50% 50%, #0c1c4e 0%, #060b24 10%, #000 20%);
+    background-size: 200% 200%;
+    animation: bgSwirl 60s linear infinite;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    position: relative;
+    overflow-x: hidden;
+    padding-bottom: 200px;
+    image-rendering: pixelated;
+}
+
+@keyframes bgSwirl {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* CRT Scanlines */
+.crt-scanlines {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.mines-content {
+    display: flex;
+    gap: 60px;
+    max-width: 1200px;
+    width: 90%;
+    margin-top: 50px;
+    z-index: 10;
+    align-items: flex-start;
+}
+
+/* Grid Styling */
+.mines-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 12px;
+    background: #222;
+    padding: 20px;
+    border: 8px solid #444;
+    border-radius: 16px;
+    box-shadow: 0 0 0 4px #000, 15px 15px 30px rgba(0,0,0,0.6);
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+}
+
+.mines-tile {
+    background: #fff;
+    border: 4px solid #ccc;
+    border-bottom: 8px solid #999;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+}
+
+.mines-tile:hover:not(.revealed-safe):not(.revealed-bomb):not(.hidden-bomb) {
+    transform: translateY(-4px);
+    border-bottom-width: 12px;
+    background: #eee;
+}
+
+.mines-tile:active:not(.revealed-safe):not(.revealed-bomb):not(.hidden-bomb) {
+    transform: translateY(4px);
+    border-bottom-width: 4px;
+}
+
+.mines-tile.revealed-safe {
+    background: #3b82f6;
+    border-color: #1d4ed8;
+    border-bottom-width: 4px;
+    color: white;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+    cursor: default;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.mines-tile.revealed-bomb {
+    background: #ef4444;
+    border-color: #b91c1c;
+    border-bottom-width: 4px;
+    cursor: default;
+    animation: shakePulse 0.4s ease-in-out;
+}
+
+.mines-tile.hidden-bomb {
+    background: #c084fc;
+    border-color: #7e22ce;
+    border-bottom-width: 4px;
+    opacity: 0.7;
+}
+
+/* Fixed Bottom Dashboard */
+.mines-balatro-dashboard {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    padding: 20px 40px;
+    border: 6px solid #fff;
+    border-radius: 20px;
+    display: flex;
+    gap: 40px;
+    box-shadow: 0 10px 0 #000;
+    z-index: 100;
+    align-items: center;
+    min-width: 800px;
+}
+
+.stat-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label { color: #888; font-size: 1.2rem; text-transform: uppercase; margin-bottom: -5px; }
+.stat-value { color: #fbbf24; font-size: 2.5rem; font-weight: bold; }
+
+.dashboard-input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mines-input-balatro {
+    background: #000;
+    border: 3px solid #555;
+    color: #fff;
+    font-family: 'VT323';
+    font-size: 1.8rem;
+    padding: 5px 15px;
+    width: 120px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.mines-slider-balatro {
+    width: 150px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+}
+
+/* Chunky Buttons */
+.mines-btn-balatro {
+    font-family: 'VT323';
+    padding: 10px 40px;
+    border-radius: 12px;
+    border: 4px solid #000;
+    font-size: 2rem;
+    cursor: pointer;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    transition: all 0.1s;
+    text-transform: uppercase;
+}
+
+.bet-btn-balatro {
+    background: #3b82f6;
+    border-bottom: 8px solid #1d4ed8;
+    color: white;
+}
+
+.cashout-btn-balatro {
+    background: #fbbf24;
+    border-bottom: 8px solid #d97706;
+    color: #000;
+    text-shadow: none;
+}
+
+.mines-btn-balatro:active:not(:disabled) {
+    transform: translateY(8px);
+    border-bottom-width: 0;
+}
+
+.mines-btn-balatro:disabled {
+    filter: grayscale(1);
+    transform: translateY(4px);
+    border-bottom-width: 4px;
+    opacity: 0.6;
+}
+
+/* Side Info Panel */
+.mines-side-info {
+    flex: 1;
+    background: rgba(0,0,0,0.3);
+    border: 4px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.mines-side-info h3 {
+    color: #fbbf24;
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.mines-side-info ul {
+    list-style: square;
+    padding-left: 20px;
+    color: #ccc;
+    font-size: 1.4rem;
+}
+
+.mines-side-info li { margin-bottom: 10px; }
+
+/* Overlays */
+.game-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 99999;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.overlay-card {
+    background: #222;
+    border: 6px solid #fbbf24;
+    border-radius: 24px;
+    padding: 50px;
+    text-align: center;
+    box-shadow: 15px 15px 0 #000;
+    max-width: 500px;
+    width: 90%;
+    transform: rotate(-2deg);
+    animation: bounce 0.5s ease-out;
+}
+
+.bust-overlay .overlay-card { border-color: #ef4444; }
+
+.overlay-card h2 {
+    font-size: 5rem;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.bust-overlay h2 { color: #ef4444; }
+.win-overlay h2 { color: #fbbf24; }
+
+.overlay-card p { font-size: 1.8rem; color: #ccc; margin-bottom: 30px; }
+
+.overlay-win-val {
+    font-size: 4rem;
+    color: #fff;
+    margin-bottom: 40px;
+    text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+@keyframes shakePulse {
+    0%, 100% { transform: translate(0,0); }
+    25% { transform: translate(-5px, 5px); }
+    50% { transform: translate(5px, -5px); }
+    75% { transform: translate(-5px, -5px); }
+}
+
+.shake {
+    animation: globalShake 0.4s ease-in-out;
+}
+
+@keyframes globalShake {
+    0%, 100% { transform: translate(0,0); }
+    20% { transform: translate(-10px, 5px); }
+    40% { transform: translate(10px, -5px); }
+    60% { transform: translate(-5px, 5px); }
+    80% { transform: translate(5px, -5px); }
+}

@@ -1,0 +1,34 @@
+# OS
+.DS_Store
+
+# Logs
+*.log
+logs/
+casino_activity.log
+
+# Dependencies / builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Env & secrets
+.env
+*.env
+.env.*
+.env.local
+
+# Databases / generated data
+*.sqlite
+*.db
+server/dev.db
+server/prisma/dev.db
+
+# Editor
+.vscode/
+.idea/
+
+# Misc
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
