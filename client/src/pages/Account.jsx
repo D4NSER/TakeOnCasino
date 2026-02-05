@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { 
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    PieChart, Pie, Cell, AreaChart, Area
+    PieChart, Pie, Cell, AreaChart, Area, BarChart, Bar, Legend
 } from 'recharts';
 import './Account.css';
 
@@ -134,8 +134,9 @@ const Account = () => {
                                         ))}
                                     </Pie>
                                     <Tooltip 
-                                         contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
+                                         contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '12px' }}
                                     />
+                                    <Legend verticalAlign="bottom" height={36}/>
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
@@ -144,43 +145,171 @@ const Account = () => {
             )}
 
             {activeTab === 'financials' && (
-                <div className="tab-content">
+                <div className="tab-content animate-slide-up">
                     <div className="stats-grid">
                         <div className="stat-card">
-                            <span className="stat-label">Total Deposited</span>
-                            <span className="stat-value">${stats.financials.totalDeposited.toLocaleString()}</span>
+                            <span className="stat-label">Deposited</span>
+                            <span className="stat-value" style={{ color: '#3b82f6' }}>${stats.financials.totalDeposited.toLocaleString()}</span>
                         </div>
                         <div className="stat-card">
-                            <span className="stat-label">Total Withdrawn</span>
-                            <span className="stat-value">${stats.financials.totalWithdrawn.toLocaleString()}</span>
+                            <span className="stat-label">Withdrawn</span>
+                            <span className="stat-value" style={{ color: '#ef4444' }}>${stats.financials.totalWithdrawn.toLocaleString()}</span>
                         </div>
                         <div className="stat-card">
-                            <span className="stat-label">Net Flow</span>
-                            <span className="stat-value">${(stats.financials.totalDeposited - stats.financials.totalWithdrawn).toLocaleString()}</span>
+                            <span className="stat-label">Wins Contribution</span>
+                            <span className="stat-value" style={{ color: '#10b981' }}>${stats.financials.totalWon.toLocaleString()}</span>
                         </div>
                         <div className="stat-card">
-                            <span className="stat-label">Current Balance</span>
-                            <span className="stat-value" style={{ color: '#10b981' }}>${stats.financials.currentBalance.toLocaleString()}</span>
+                            <span className="stat-label">Balance</span>
+                            <span className="stat-value" style={{ color: '#fbbf24' }}>${stats.financials.currentBalance.toLocaleString()}</span>
+                        </div>
+                    </div>
+
+                    <div className="charts-grid advanced-financials">
+                        {/* Source Pie Chart */}
+                        <div className="chart-container glass-inset">
+                            <h2 className="chart-title">Source of Funds</h2>
+                            <ResponsiveContainer width="100%" height={300}>
+                                <PieChart>
+                                    <Pie
+                                        data={[
+                                            { name: 'Deposits', value: stats.financials.totalDeposited },
+                                            { name: 'Profit/Wins', value: Math.max(0, stats.financials.totalWon - stats.financials.totalWagered) }
+                                        ]}
+                                        cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={10} dataKey="value"
+                                    >
+                                        <Cell fill="#3b82f6" />
+                                        <Cell fill="#10b981" />
+                                    </Pie>
+                                    <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px' }} />
+                                    <Legend />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+
+                        {/* Cumulative Area Chart */}
+                        <div className="chart-container glass-inset">
+                            <h2 className="chart-title">Cashflow Growth (Cumulative)</h2>
+                            <ResponsiveContainer width="100%" height={300}>
+                                <AreaChart data={stats.financials.cumulativeCashflow}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                    <XAxis dataKey="date" hide />
+                                    <YAxis stroke="#64748b" fontSize={10} />
+                                    <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px' }} />
+                                    <Area type="monotone" dataKey="deposits" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.1} strokeWidth={2} />
+                                    <Area type="monotone" dataKey="withdrawals" stroke="#ef4444" fill="#ef4444" fillOpacity={0.1} strokeWidth={2} />
+                                    <Legend />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    <div className="charts-grid full-width">
+                        <div className="chart-container">
+                            <h2 className="chart-title">Monthly P&L Velocity</h2>
+                            <ResponsiveContainer width="100%" height={300}>
+                                <BarChart data={stats.financials.monthly}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                    <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickFormatter={(val) => new Date(val).toLocaleDateString(undefined, {month: 'short'})} />
+                                    <YAxis stroke="#64748b" fontSize={11} />
+                                    <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px' }} />
+                                    <Bar dataKey="profit" radius={[4, 4, 0, 0]}>
+                                        {stats.financials.monthly.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.profit >= 0 ? '#10b981' : '#ef4444'} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    <div className="ledger-section">
+                        <h2 className="section-title">Transaction Ledger</h2>
+                        <div className="stats-table-container glass-ledger">
+                            <table className="stats-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[...stats.profitHistory].reverse().slice(0, 10).map((point, idx) => (
+                                        <tr key={idx}>
+                                            <td>
+                                                <span className={`type-badge ${point.type.toLowerCase()}`}>
+                                                    {point.type}
+                                                </span>
+                                            </td>
+                                            <td>{new Date(point.date).toLocaleDateString()}</td>
+                                            <td className={point.type === 'WIN' || point.type === 'DEPOSIT' ? 'text-pos' : 'text-neg'}>
+                                                {point.type === 'WIN' || point.type === 'DEPOSIT' ? '+' : '-'}${point.amount.toLocaleString()}
+                                            </td>
+                                            <td><span className="status-dot"></span> Completed</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
             )}
 
             {activeTab === 'gaming' && (
-                <div className="tab-content">
-                    <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-                        <div className="stat-card">
-                            <span className="stat-label">Total Wagered</span>
-                            <span className="stat-value">${stats.gaming.totalWagered.toLocaleString()}</span>
+                <div className="tab-content animate-slide-up">
+                    <div className="charts-grid full-width">
+                        <div className="chart-container">
+                            <h2 className="chart-title">Net Profit by Game ($)</h2>
+                            <ResponsiveContainer width="100%" height={350}>
+                                <BarChart data={stats.gaming.perGame} layout="vertical">
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
+                                    <XAxis type="number" stroke="#64748b" fontSize={12} />
+                                    <YAxis dataKey="name" type="category" stroke="#64748b" fontSize={12} width={120} />
+                                    <Tooltip 
+                                        contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '12px' }}
+                                    />
+                                    <Bar dataKey="net" radius={[0, 4, 4, 0]}>
+                                        {stats.gaming.perGame.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.net >= 0 ? '#10b981' : '#ef4444'} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
                         </div>
-                        <div className="stat-card">
-                            <span className="stat-label">Total Won</span>
-                            <span className="stat-value">${stats.gaming.totalWon.toLocaleString()}</span>
-                        </div>
-                        <div className="stat-card">
-                            <span className="stat-label">Favorite Game</span>
-                            <span className="stat-value" style={{ color: '#a855f7' }}>{stats.gaming.favoriteGame}</span>
-                        </div>
+                    </div>
+
+                    <h2 style={{ margin: '20px 0', fontSize: '1.5rem', fontWeight: '700' }}>Individual Game Stats</h2>
+                    <div className="game-stats-grid">
+                        {stats.gaming.perGame.map((game, idx) => (
+                            <div key={idx} className="game-stat-card">
+                                <div className="game-card-header">
+                                    <h3>{game.name}</h3>
+                                    <span className={`roi-badge ${game.roi >= 0 ? 'pos' : 'neg'}`}>{game.roi}% ROI</span>
+                                </div>
+                                <div className="game-card-body">
+                                    <div className="mini-stat">
+                                        <span>Plays</span>
+                                        <strong>{game.plays}</strong>
+                                    </div>
+                                    <div className="mini-stat">
+                                        <span>Wagered</span>
+                                        <strong>${game.wagered.toLocaleString()}</strong>
+                                    </div>
+                                    <div className="mini-stat">
+                                        <span>Net P/L</span>
+                                        <strong className={game.net >= 0 ? 'text-pos' : 'text-neg'}>
+                                            ${game.net.toLocaleString()}
+                                        </strong>
+                                    </div>
+                                    <div className="mini-stat">
+                                        <span>Best Win</span>
+                                        <strong style={{ color: '#fbbf24' }}>${game.bestWin.toLocaleString()}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}

@@ -1,0 +1,256 @@
+@import url('https://fonts.googleapis.com/css2?family=Rye&display=swap');
+
+.saloon-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #1a0505; /* Deep Dead Eye Black/Red */
+    padding: 20px;
+    font-family: 'Rye', serif;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+/* Dead Eye Grunge Overlay */
+.saloon-container::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Dead Eye Active State (Free Spins) */
+.deadeye-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle, rgba(139, 0, 0, 0) 20%, rgba(139, 0, 0, 0.4) 100%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.deadeye-overlay.active {
+    opacity: 1;
+    animation: pulseRed 2s infinite;
+}
+
+@keyframes pulseRed {
+    0% { background-color: rgba(139, 0, 0, 0.1); }
+    50% { background-color: rgba(139, 0, 0, 0.3); }
+    100% { background-color: rgba(139, 0, 0, 0.1); }
+}
+
+.wood-frame {
+    background: #000;
+    border: 4px solid #8b0000; /* Blood Red Border */
+    border-radius: 2px;
+    padding: 30px;
+    box-shadow: 0 0 50px rgba(139, 0, 0, 0.3);
+    max-width: 900px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+/* Header */
+.saloon-header {
+    text-align: center;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #8b0000;
+    padding-bottom: 15px;
+}
+
+.saloon-header h1 {
+    color: #fff;
+    font-size: 3.5rem;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    text-shadow: 4px 4px 0 #8b0000;
+}
+
+.bounty-board {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    color: #ccc;
+    font-size: 1.4rem;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* Grid */
+.revolver-grid {
+    display: flex;
+    gap: 15px;
+    background: #111;
+    padding: 20px;
+    border: 1px solid #333;
+    margin-bottom: 30px;
+}
+
+.chamber-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chamber-cell {
+    height: 100px;
+    background: #e0e0e0; /* Off-white paper look */
+    border: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+    transition: transform 0.1s;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+}
+
+/* SVG Symbol styling */
+.west-svg {
+    width: 70%;
+    height: 70%;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.2));
+}
+
+.fuse-spark {
+    animation: sparkFlicker 0.1s infinite;
+}
+
+@keyframes sparkFlicker {
+    0% { opacity: 1; fill: #ff0; }
+    50% { opacity: 0.5; fill: #f00; }
+    100% { opacity: 1; fill: #ff0; }
+}
+
+.chamber-cell.spinning {
+    filter: blur(5px) grayscale(100%);
+    transform: translateY(10px);
+    background: #ccc;
+}
+
+/* Win Animations */
+.chamber-cell.bullet-hit {
+    background: #fff;
+    animation: deadEyeTarget 0.5s forwards;
+    z-index: 10;
+}
+
+/* X marker for Dead Eye hit */
+.chamber-cell.bullet-hit::after {
+    content: 'X';
+    position: absolute;
+    font-family: sans-serif;
+    color: #8b0000;
+    font-size: 80px;
+    font-weight: bold;
+    opacity: 0.6;
+    transform: rotate(-10deg);
+}
+
+@keyframes deadEyeTarget {
+    0% { transform: scale(1); filter: contrast(100%); }
+    50% { transform: scale(1.1); filter: contrast(150%) sepia(100%) hue-rotate(-50deg) saturate(300%); }
+    100% { transform: scale(1); }
+}
+
+/* Controls */
+.control-bar {
+    background: #000;
+    padding: 20px;
+    border-top: 2px solid #8b0000;
+}
+
+.msg-display {
+    text-align: center;
+    color: #fff;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    min-height: 1.5em;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bet-adjust {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.bet-adjust input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #fff;
+    color: #fff;
+    padding: 5px;
+    width: 80px;
+    text-align: center;
+    font-family: 'Rye', serif;
+    font-size: 1.5rem;
+    outline: none;
+}
+
+.bet-adjust button {
+    background: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 50%;
+}
+
+.bet-adjust button:hover { 
+    background: #fff; 
+    color: #000; 
+}
+
+.bet-adjust button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.fire-btn {
+    background: #8b0000;
+    color: #fff;
+    font-family: 'Rye', serif;
+    font-size: 2rem;
+    padding: 15px 50px;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%);
+    transition: all 0.1s;
+    min-width: 200px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.fire-btn:hover {
+    background: #a00000;
+    transform: scale(1.05);
+}
+
+.fire-btn:active {
+    transform: scale(0.95);
+}
+
+.fire-btn:disabled {
+    background: #333;
+    cursor: not-allowed;
+    transform: none;
+}

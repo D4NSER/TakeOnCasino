@@ -1171,8 +1171,127 @@ const cashoutHiLo = async (req, res) => {
     }
 };
 
+// ============== HIGH NOON SLOTS (RDR2 Theme) 🤠 ==============
+const playHighNoonSlots = async (req, res) => {
+    const { betAmount } = req.body;
+    if (!betAmount || betAmount <= 0) return res.status(400).json({ error: 'Invalid bet amount' });
+
+    try {
+        const user = await prisma.user.findUnique({ where: { id: req.userId } });
+        if (!user || user.balance < betAmount) return res.status(400).json({ error: 'Insufficient funds' });
+
+        // Symbols
+        // Low: Q, K, A (Style: Wood/Iron)
+        // Mid: BOOT, WHISKEY, HAT, DYNAMITE
+        // High: REVOLVER, HORSE, ARTHUR
+        // Special: SHERIFF (Sticky Wild), WANTED (Scatter)
+        // REMOVED: 10, J (to reduce clutter and increase hit rate)
+        const symbols = ['Q', 'K', 'A', 'BOOT', 'WHISKEY', 'HAT', 'DYNAMITE', 'REVOLVER', 'HORSE', 'ARTHUR', 'SHERIFF', 'WANTED'];
+        const weights = [12, 12, 12, 10, 10, 9, 8, 7, 6, 4, 3, 2]; // Total: ~95
+        
+        // 5 Reels x 3 Rows (Standard Western Grid)
+        const grid = [];
+        for (let i = 0; i < 5; i++) {
+            const reel = [];
+            for (let j = 0; j < 3; j++) {
+                let totalWeight = weights.reduce((a, b) => a + b, 0);
+                let r = Math.random() * totalWeight;
+                let symbol = symbols[0];
+                for (let k = 0; k < symbols.length; k++) {
+                    if (r < weights[k]) {
+                        symbol = symbols[k];
+                        break;
+                    }
+                    r -= weights[k];
+                }
+                reel.push(symbol);
+            }
+            grid.push(reel);
+        }
+
+        // Logic: 
+        // 1. Wild Logic (Sheriff Badges count for anything except Scatter)
+        // Note: Frontend handles the "Sticky" visual for free spins, backend just processes result.
+        
+        let totalWin = 0;
+        const winningLines = [];
+
+        // Check for each symbol
+        const checkSymbols = ['Q', 'K', 'A', 'BOOT', 'WHISKEY', 'HAT', 'DYNAMITE', 'REVOLVER', 'HORSE', 'ARTHUR'];
+
+        checkSymbols.forEach(sym => {
+            let consecutiveReels = 0;
+            
+            for (let i = 0; i < 5; i++) {
+                if (grid[i].includes(sym) || grid[i].includes('SHERIFF')) {
+                    consecutiveReels++;
+                } else {
+                    break;
+                }
+            }
+
+            if (consecutiveReels >= 3) {
+                // Calculate payout
+                let basePay = 0;
+                switch(sym) {
+                    case 'Q': case 'K': case 'A': basePay = 0.5; break; // Boosted from 0.2/0.3
+                    case 'BOOT': case 'WHISKEY': basePay = 1.5; break; // Boosted from 0.8
+                    case 'HAT': case 'DYNAMITE': basePay = 3.0; break; // Boosted from 1.2
+                    case 'REVOLVER': basePay = 10.0; break; // Boosted from 2.5
+                    case 'HORSE': basePay = 25.0; break; // Boosted from 5.0
+                    case 'ARTHUR': basePay = 50.0; break; // LEGENDARY (Boosted from 10.0)
+                }
+                
+                if (consecutiveReels === 4) basePay *= 2;
+                if (consecutiveReels === 5) basePay *= 5;
+
+                totalWin += betAmount * basePay;
+                winningLines.push({ symbol: sym, count: consecutiveReels, win: betAmount * basePay });
+            }
+        });
+
+        // 3. Duel Bonus (Scatters)
+        let scatterCount = 0;
+        grid.forEach(reel => {
+            reel.forEach(s => { if (s === 'WANTED') scatterCount++; });
+        });
+
+        let freeSpins = 0;
+        if (scatterCount >= 3) {
+            freeSpins = 5 + (scatterCount - 3) * 2; // 3 Scatters = 5 spins, 4 = 7, etc.
+            totalWin += betAmount * 10; // Bounty Reward (Boosted from 5x)
+            winningLines.push({ symbol: 'WANTED', count: scatterCount, win: betAmount * 10, isBonus: true });
+        }
+
+        totalWin = Math.floor(totalWin * 100) / 100;
+
+        // DB Updates
+        const newBalance = user.balance - betAmount + totalWin;
+        await prisma.user.update({ where: { id: user.id }, data: { balance: newBalance } });
+        
+        await prisma.transaction.create({ data: { userId: req.userId, amount: betAmount, type: 'BET' } });
+        if (totalWin > 0) {
+            await prisma.transaction.create({ data: { userId: req.userId, amount: totalWin, type: 'WIN' } });
+        }
+        await recordGameActivity(req.userId, 'High Noon Slots', betAmount, totalWin);
+
+        res.json({
+            grid,
+            totalWin,
+            newBalance,
+            winningLines,
+            freeSpins
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'HighNoon Slots error' });
+    }
+};
+
 module.exports = { 
     playSlots, startBlackjack, actionBlackjack, playRoulette, getLastWin, 
-    playBalatroSpin, startMines, flipMines, cashoutMines, playPlinko,
-    startCrash, cashoutCrash, playLimbo, startHiLo, guessHiLo, cashoutHiLo 
+    startMines, flipMines, cashoutMines, playPlinko,
+    startCrash, cashoutCrash, playLimbo, startHiLo, guessHiLo, cashoutHiLo,
+    playBalatroSpin, playHighNoonSlots
 };

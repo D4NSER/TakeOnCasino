@@ -105,7 +105,7 @@ const Dashboard = () => {
               marginBottom: '16px', 
               background: 'rgba(59,130,246,0.1)', 
               padding: '6px 16px', 
-              borderRadius: '20px',
+              borderRadius: '20px', 
               border: '1px solid rgba(59,130,246,0.2)'
           }}>
               FEATURED GAME
@@ -238,6 +238,16 @@ const Dashboard = () => {
                 icon="🃏" 
                 color="#a855f7"
                 gradient="radial-gradient(circle at top right, #a855f7, transparent)"
+              />
+            </div>
+            <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
+              <GameCard 
+                title="High Noon Slots 🤠" 
+                description="Red Dead Western Action." 
+                path="/game/highnoonslots" 
+                icon="🤠" 
+                color="#cda434"
+                gradient="radial-gradient(circle at top right, #cda434, transparent)"
               />
             </div>
           </div>

@@ -15,6 +15,7 @@ import Plinko from './pages/Plinko';
 import Crash from './pages/Crash';
 import Limbo from './pages/Limbo';
 import HiLo from './pages/HiLo';
+import HighNoonSlots from './pages/HighNoonSlots';
 import ErrorBoundary from './components/ErrorBoundary';
 import { useEffect } from 'react';
 import Logger from './utils/logger';
@@ -104,6 +105,11 @@ const AppContent = () => {
               <HiLo />
             </PrivateRoute>
           } />
+          <Route path="/game/highnoonslots" element={
+            <PrivateRoute>
+              <HighNoonSlots />
+            </PrivateRoute>
+          } />
           <Route path="/account" element={
             <PrivateRoute>
               <Account />
@@ -113,10 +119,13 @@ const AppContent = () => {
     );
 };
 
+import ScrollToTop from './components/ScrollToTop';
+
 function App() {
   return (
     <AuthProvider>
       <Router>
+        <ScrollToTop />
         <Navbar />
         <ErrorBoundary>
           <AppContent />
