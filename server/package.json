@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:unit",
+    "test:unit": "NODE_ENV=test jest",
     "start": "node src/index.js",
     "dev": "nodemon src/index.js"
   },
@@ -17,11 +18,18 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.3",
+    "pino": "^9.2.0",
+    "pino-http": "^10.4.0",
     "prisma": "^5.22.0",
-    "stripe": "^20.2.0"
+    "stripe": "^20.2.0",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.1"
   }
 }

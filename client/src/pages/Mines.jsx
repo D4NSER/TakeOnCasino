@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './Mines.css';
 
@@ -13,6 +13,7 @@ const Mines = () => {
     const [status, setStatus] = useState('IDLE'); // IDLE, ACTIVE, WON, BUST
     const [multiplier, setMultiplier] = useState(1.0);
     const [nextMult, setNextMult] = useState(null);
+    const [loading, setLoading] = useState(false);
     const [shake, setShake] = useState(false);
     const [winMessage, setWinMessage] = useState(null);
     const [showOverlay, setShowOverlay] = useState(false);
@@ -23,12 +24,10 @@ const Mines = () => {
     };
 
     const startLevel = async () => {
+        if (loading) return;
+        setLoading(true);
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/mines/start', 
-                { betAmount: Number(bet), bombCount: Number(bombs) },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/mines/start', { betAmount: Number(bet), bombCount: Number(bombs) });
             setGameId(res.data.gameId);
             setRevealed([]);
             setBombIndices([]);
@@ -39,19 +38,18 @@ const Mines = () => {
             setShowOverlay(false);
             updateBalance(res.data.newBalance);
         } catch (err) {
-            alert(err.response?.data?.error || 'Failed to start game');
+            alert(err.response?.data?.error?.message || err.response?.data?.error || 'Failed to start game');
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleTileClick = async (idx) => {
-        if (status !== 'ACTIVE' || revealed.includes(idx)) return;
+        if (status !== 'ACTIVE' || revealed.includes(idx) || loading) return;
+        setLoading(true);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/mines/flip', 
-                { gameId, tileIndex: idx },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/mines/flip', { gameId, tileIndex: idx });
 
             if (res.data.status === 'BUST') {
                 setRevealed([...revealed, idx]);
@@ -66,18 +64,17 @@ const Mines = () => {
             }
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleCashout = async () => {
-        if (status !== 'ACTIVE' || revealed.length === 0) return;
+        if (status !== 'ACTIVE' || revealed.length === 0 || loading) return;
+        setLoading(true);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/mines/cashout', 
-                { gameId },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/mines/cashout', { gameId });
             setStatus('WON');
             setWinMessage(`+$${res.data.winAmount}`);
             setBombIndices(res.data.bombs);
@@ -86,6 +83,8 @@ const Mines = () => {
             setTimeout(() => setWinMessage(null), 3000);
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 

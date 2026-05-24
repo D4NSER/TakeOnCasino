@@ -1,244 +1,314 @@
-import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './HighNoonSlots.css';
 
-// --- Custom SVGs ---
-const SvgSheriff = () => (
-    <svg viewBox="0 0 100 100" className="west-svg wild">
-        <path d="M50 5 L65 35 L95 35 L70 55 L80 85 L50 65 L20 85 L30 55 L5 35 L35 35 Z" fill="#cda434" stroke="#5c3a21" strokeWidth="3" />
-        <circle cx="50" cy="50" r="10" fill="#5c3a21" />
-        <text x="50" y="85" fontSize="10" textAnchor="middle" fill="#5c3a21" fontFamily="serif" fontWeight="bold">SHERIFF</text>
-    </svg>
-);
+const EMPTY_GRID = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => '?'));
+const SPIN_SYMBOLS = ['Q', 'K', 'A', 'BOOT', 'WHISKEY', 'HAT', 'DYNAMITE', 'REVOLVER', 'HORSE', 'ARTHUR', 'SHERIFF', 'WANTED'];
 
-const SvgWanted = () => (
-    <svg viewBox="0 0 100 100" className="west-svg scatter">
-        <rect x="20" y="10" width="60" height="80" fill="#e3c099" stroke="#3e2723" strokeWidth="2" />
-        <text x="50" y="30" fontSize="12" textAnchor="middle" fill="#3e2723" fontFamily="serif" fontWeight="bold">WANTED</text>
-        <path d="M35 40 L65 40 L65 70 L35 70 Z" fill="#3e2723" opacity="0.8" />
-        <text x="50" y="85" fontSize="10" textAnchor="middle" fill="#800000" fontFamily="serif" fontWeight="bold">$5000</text>
-    </svg>
-);
+const symbolMeta = {
+  Q: { label: 'Q', className: 'low', icon: 'Q' },
+  K: { label: 'K', className: 'low', icon: 'K' },
+  A: { label: 'A', className: 'low', icon: 'A' },
+  BOOT: { label: 'Boot', className: 'mid', icon: '🥾' },
+  WHISKEY: { label: 'Whiskey', className: 'mid', icon: '🥃' },
+  HAT: { label: 'Hat', className: 'mid', icon: '🎩' },
+  DYNAMITE: { label: 'Dynamite', className: 'high', icon: '🧨' },
+  REVOLVER: { label: 'Revolver', className: 'high', icon: '🔫' },
+  HORSE: { label: 'Horse', className: 'high', icon: '🐎' },
+  ARTHUR: { label: 'Arthur', className: 'epic', icon: '🎭' },
+  SHERIFF: { label: 'Sheriff Wild', className: 'wild', icon: '⭐' },
+  WANTED: { label: 'Wanted Scatter', className: 'scatter', icon: '🪧' },
+  '?': { label: 'Unknown', className: 'muted', icon: '?' },
+};
 
-const SvgRevolver = () => (
-    <svg viewBox="0 0 100 100" className="west-svg high">
-        <path d="M10 60 L30 60 L35 40 L80 40 L80 55 L35 55 L30 75 L10 75 Z" fill="#333" stroke="#000" strokeWidth="2" />
-        <rect x="40" y="35" width="30" height="10" fill="#555" />
-        <circle cx="25" cy="50" r="2" fill="#888" />
-    </svg>
-);
+const quickBets = [1, 2, 5, 10, 20, 50];
 
-const SvgDynamite = () => (
-    <svg viewBox="0 0 100 100" className="west-svg mid">
-        <rect x="30" y="20" width="10" height="60" fill="#b00" rx="2" />
-        <rect x="45" y="20" width="10" height="60" fill="#b00" rx="2" />
-        <rect x="60" y="20" width="10" height="60" fill="#b00" rx="2" />
-        <path d="M35 20 L50 10 L65 20" stroke="#fff" fill="none" strokeWidth="2" />
-        <path d="M50 10 L50 0" stroke="#fff" fill="none" strokeWidth="2" strokeDasharray="2,2"/>
-        <circle cx="50" cy="0" r="2" fill="#ff0" className="fuse-spark" />
-    </svg>
-);
-
-const SvgHat = () => (
-    <svg viewBox="0 0 100 100" className="west-svg mid">
-        <path d="M20 60 Q50 90 80 60 L90 60 L90 70 L10 70 L10 60 Z" fill="#3e2723" />
-        <path d="M30 60 L30 30 Q50 10 70 30 L70 60 Z" fill="#5d4037" />
-        <rect x="30" y="55" width="40" height="5" fill="#000" />
-    </svg>
-);
-
-const SvgWhiskey = () => (
-    <svg viewBox="0 0 100 100" className="west-svg mid">
-        <path d="M30 90 L30 40 L40 20 L60 20 L70 40 L70 90 Z" fill="#cda434" stroke="#5c3a21" strokeWidth="2" opacity="0.8" />
-        <rect x="42" y="50" width="16" height="20" fill="#e3c099" />
-        <text x="50" y="65" fontSize="8" textAnchor="middle" fill="#3e2723">XXX</text>
-    </svg>
-);
-
-const SvgBoot = () => (
-    <svg viewBox="0 0 100 100" className="west-svg mid">
-        <path d="M30 20 L60 20 L60 70 L80 70 Q90 70 90 90 L30 90 Z" fill="#3e2723" stroke="#000" strokeWidth="2" />
-        <path d="M60 70 L80 70" stroke="#cda434" strokeWidth="3" strokeDasharray="4,2" />
-    </svg>
-);
-
-const SvgHorse = () => (
-    <svg viewBox="0 0 100 100" className="west-svg high">
-        <path d="M30 80 L30 50 Q30 20 60 20 L70 30 Q50 30 50 50 L60 80 Z" fill="#5d4037" stroke="#000" strokeWidth="2" />
-        <circle cx="55" cy="35" r="3" fill="#fff" />
-        <circle cx="55" cy="35" r="1" fill="#000" />
-        <path d="M60 20 L65 10 L70 20 Z" fill="#5d4037" />
-    </svg>
-);
-
-const SvgArthur = () => (
-    <svg viewBox="0 0 100 100" className="west-svg high">
-        {/* Silhouette style for Dead Eye look */}
-        <circle cx="50" cy="40" r="20" fill="#000" />
-        <path d="M20 70 Q50 100 80 70 L90 70 L90 80 L10 80 L10 70 Z" fill="#000" /> {/* Hat Brim */}
-        <path d="M30 70 L30 40 Q50 20 70 40 L70 70 Z" fill="#000" /> {/* Hat Top */}
-        <rect x="30" y="80" width="40" height="20" fill="#333" /> {/* Bandana */}
-    </svg>
-);
-
-const TextSymbol = ({ text, color }) => (
-    <svg viewBox="0 0 100 100" className="west-svg low">
-        <text x="50" y="65" fontSize="60" textAnchor="middle" fill={color} fontFamily="'Rye', serif" stroke="#000" strokeWidth="2">{text}</text>
-    </svg>
-);
+const flattenLines = (steps = []) => steps.flatMap((step) => step.winningLines || []);
 
 const HighNoonSlots = () => {
-    const { user, updateBalance } = useAuth();
-    const [bet, setBet] = useState(10);
-    const [grid, setGrid] = useState(Array(5).fill(Array(3).fill('?')));
-    const [spinning, setSpinning] = useState(false);
-    const [lastWin, setLastWin] = useState(null);
-    const [winLines, setWinLines] = useState([]);
-    const [msg, setMsg] = useState('PLACE YOUR BET, PARTNER.');
-    const [freeSpins, setFreeSpins] = useState(0);
-    const [bonusPot, setBonusPot] = useState(0);
-    
-    const freeSpinsRef = useRef(0);
+  const { user, updateBalance } = useAuth();
+  const [bet, setBet] = useState(10);
+  const [grid, setGrid] = useState(EMPTY_GRID);
+  const [message, setMessage] = useState('Load the reel. Chase cascades.');
+  const [spinning, setSpinning] = useState(false);
+  const [resolving, setResolving] = useState(false);
+  const [spinningColumns, setSpinningColumns] = useState([]);
+  const [cascadeStep, setCascadeStep] = useState(0);
+  const [currentLines, setCurrentLines] = useState([]);
+  const [lastWin, setLastWin] = useState(0);
+  const [freeSpins, setFreeSpins] = useState(0);
+  const [powerups, setPowerups] = useState({ sheriffCount: 0, scatterCount: 0, cascadeCount: 0 });
+  const [resultPopup, setResultPopup] = useState({ visible: false, type: 'neutral', text: '' });
 
-    const renderSymbol = (sym) => {
-        switch(sym) {
-            case 'SHERIFF': return <SvgSheriff />;
-            case 'WANTED': return <SvgWanted />;
-            case 'ARTHUR': return <SvgArthur />;
-            case 'HORSE': return <SvgHorse />;
-            case 'REVOLVER': return <SvgRevolver />;
-            case 'DYNAMITE': return <SvgDynamite />;
-            case 'HAT': return <SvgHat />;
-            case 'WHISKEY': return <SvgWhiskey />;
-            case 'BOOT': return <SvgBoot />;
-            case 'K': return <TextSymbol text="K" color="#ffd700" />;
-            case 'A': return <TextSymbol text="A" color="#ff4500" />;
-            default: return <span className="west-sym low">{sym}</span>;
-        }
+  const randomTimerRef = useRef(null);
+  const resolveTimerRef = useRef(null);
+  const spinningColumnsRef = useRef([]);
+  const popupTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (randomTimerRef.current) clearInterval(randomTimerRef.current);
+      if (resolveTimerRef.current) clearTimeout(resolveTimerRef.current);
+      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    };
+  }, []);
+
+  const isBusy = spinning || resolving;
+
+  const randomGrid = () =>
+    Array.from({ length: 5 }, () => {
+      return Array.from({ length: 3 }, () => SPIN_SYMBOLS[Math.floor(Math.random() * SPIN_SYMBOLS.length)]);
+    });
+
+  const winningCells = useMemo(() => {
+    const set = new Set();
+    currentLines.forEach((line) => {
+      (line.positions || []).forEach(([reel, row]) => set.add(`${reel}-${row}`));
+    });
+    return set;
+  }, [currentLines]);
+
+  const setBetSafe = (next) => {
+    const value = Number(next);
+    if (Number.isNaN(value)) return;
+    setBet(Math.max(1, Math.round(value * 100) / 100));
+  };
+
+  const resolveCascades = (steps, finalGrid, summary) => {
+    if (!steps.length) {
+      setGrid(finalGrid);
+      setCurrentLines([]);
+      setCascadeStep(0);
+      setResolving(false);
+      setMessage(summary);
+      return;
+    }
+
+    setResolving(true);
+    let idx = 0;
+    const playStep = () => {
+      const step = steps[idx];
+      setCascadeStep(step.multiplier);
+      setGrid(step.grid);
+      setCurrentLines(step.winningLines || []);
+      setMessage(`Cascade x${step.multiplier} • Win $${Number(step.win || 0).toFixed(2)}`);
+
+      idx += 1;
+      if (idx >= steps.length) {
+        resolveTimerRef.current = setTimeout(() => {
+          setGrid(finalGrid);
+          setCurrentLines([]);
+          setCascadeStep(0);
+          setResolving(false);
+          setMessage(summary);
+        }, 720);
+        return;
+      }
+
+      resolveTimerRef.current = setTimeout(playStep, 720);
     };
 
-    const spin = async (isAuto = false) => {
-        if ((spinning && !isAuto) || (user.balance < bet && !isAuto && freeSpins === 0)) return;
-        
-        setSpinning(true);
-        if (!isAuto) {
-            setLastWin(null);
-            setWinLines([]);
-            setBonusPot(0);
-            setMsg('SPINNING...');
-        } else {
-            setMsg(`DUEL BONUS: ${freeSpins} SHOTS LEFT...`);
-        }
+    playStep();
+  };
 
-        try {
-            const token = localStorage.getItem('token');
-            const interval = setInterval(() => {
-                setGrid(g => g.map(r => r.map(() => ['Q', 'K', 'A', 'REVOLVER', 'HORSE', 'DYNAMITE'][Math.floor(Math.random()*6)])));
-            }, 80);
+  const spin = async () => {
+    if (isBusy) return;
+    if (!freeSpins && user?.balance < bet) {
+      setMessage('Insufficient balance for this bet.');
+      return;
+    }
 
-            const res = await axios.post('http://localhost:3000/api/games/highnoonslots/spin', 
-                { betAmount: freeSpins > 0 ? 0 : Number(bet) },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+    setSpinning(true);
+    setSpinningColumns([0, 1, 2, 3, 4]);
+    spinningColumnsRef.current = [0, 1, 2, 3, 4];
+    setLastWin(0);
+    setCurrentLines([]);
+    setCascadeStep(0);
+    setMessage(freeSpins ? `Free Spin • ${freeSpins} left` : 'Spinning...');
+    setResultPopup({ visible: false, type: 'neutral', text: '' });
 
-            setTimeout(async () => {
-                clearInterval(interval);
-                setGrid(res.data.grid);
-                updateBalance(res.data.newBalance);
-                
-                const win = res.data.totalWin;
-                const newFreeSpins = res.data.freeSpins || 0;
+    randomTimerRef.current = setInterval(() => {
+      const activeCols = spinningColumnsRef.current;
+      setGrid((prev) =>
+        prev.map((reel, reelIdx) =>
+          activeCols.includes(reelIdx)
+            ? Array.from({ length: 3 }, () => SPIN_SYMBOLS[Math.floor(Math.random() * SPIN_SYMBOLS.length)])
+            : reel
+        )
+      );
+    }, 80);
 
-                if (freeSpins > 0 || isAuto) {
-                    setBonusPot(p => p + win);
-                    setMsg(`HIT! BONUS POT: $${(bonusPot + win).toFixed(2)}`);
-                } else if (win > 0) {
-                    setLastWin(win);
-                    setMsg(`WINNER! $${win.toFixed(2)}`);
-                } else {
-                    setMsg('MISSED.');
-                }
+    try {
+      const minSpinMs = 1300;
+      const [{ data }] = await Promise.all([
+        api.post('/games/highnoonslots/spin', { betAmount: Number(bet) }),
+        new Promise((resolve) => setTimeout(resolve, minSpinMs)),
+      ]);
 
-                setWinLines(res.data.winningLines);
+      const steps = data.cascadeSteps || [];
+      const summaryParts = [];
+      const totalWin = Number(data.totalWin || 0);
 
-                if (newFreeSpins > 0) {
-                    setFreeSpins(f => f + newFreeSpins);
-                    freeSpinsRef.current += newFreeSpins;
-                    setMsg(`DUEL TRIGGERED! ${newFreeSpins} FREE SPINS!`);
-                    setTimeout(() => spin(true), 1500); 
-                } else if (freeSpins > 1) {
-                    setFreeSpins(f => f - 1);
-                    freeSpinsRef.current -= 1;
-                    setTimeout(() => spin(true), 1500); 
-                } else if (freeSpins === 1) {
-                    setFreeSpins(0);
-                    freeSpinsRef.current = 0;
-                    setMsg(`DUEL OVER. TOTAL BOUNTY: $${(bonusPot + win).toFixed(2)}`);
-                    setLastWin(bonusPot + win);
-                    setSpinning(false);
-                } else {
-                    setSpinning(false);
-                }
+      if (data.freeSpinsAwarded > 0) {
+        summaryParts.push(`+${data.freeSpinsAwarded} free spins`);
+      }
+      if (totalWin > 0) {
+        summaryParts.push(`won $${totalWin.toFixed(2)}`);
+      }
+      if (!summaryParts.length) {
+        summaryParts.push('No hit this round');
+      }
+      summaryParts.push(`${data.freeSpins} free spins ready`);
 
-            }, 1000);
+      setPowerups(data.powerups || { sheriffCount: 0, scatterCount: 0, cascadeCount: 0 });
+      setFreeSpins(data.freeSpins || 0);
+      setLastWin(totalWin);
+      updateBalance(data.newBalance);
+      const popupType = totalWin > 0 ? 'win' : 'lose';
+      const popupText = totalWin > 0 ? `WIN +$${totalWin.toFixed(2)}` : 'MISS';
+      setResultPopup({ visible: true, type: popupType, text: popupText });
+      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+      popupTimerRef.current = setTimeout(() => {
+        setResultPopup((prev) => ({ ...prev, visible: false }));
+      }, 1700);
 
-        } catch (err) {
-            console.error(err);
+      const summary = summaryParts.join(' • ');
+      const finalGrid = data.grid || EMPTY_GRID;
+      const stopOrder = [0, 1, 2, 3, 4];
+      stopOrder.forEach((col, idx) => {
+        setTimeout(() => {
+          spinningColumnsRef.current = spinningColumnsRef.current.filter((c) => c !== col);
+          setSpinningColumns([...spinningColumnsRef.current]);
+          setGrid((prev) => prev.map((reel, reelIdx) => (reelIdx === col ? finalGrid[col] : reel)));
+
+          if (idx === stopOrder.length - 1) {
+            if (randomTimerRef.current) clearInterval(randomTimerRef.current);
             setSpinning(false);
-            setMsg('JAMMED.');
-        }
-    };
+            resolveCascades(steps, finalGrid, summary);
+          }
+        }, 180 * idx);
+      });
+    } catch (error) {
+      if (randomTimerRef.current) clearInterval(randomTimerRef.current);
+      spinningColumnsRef.current = [];
+      setSpinningColumns([]);
+      setMessage(error?.response?.data?.error?.message || 'Spin failed');
+      setResultPopup({ visible: true, type: 'lose', text: 'ERROR' });
+      setResolving(false);
+      setSpinning(false);
+    }
+  };
 
-    return (
-        <div className="saloon-container">
-            {/* Dead Eye Overlay Effect */}
-            <div className={`deadeye-overlay ${freeSpins > 0 ? 'active' : ''}`}></div>
+  const roundLines = useMemo(() => flattenLines([{ winningLines: currentLines }]), [currentLines]);
 
-            <div className="wood-frame">
-                <div className="saloon-header">
-                    <h1>HIGH NOON SLOTS</h1>
-                    <div className="bounty-board">
-                        <span>BAL: ${user?.balance?.toFixed(2)}</span>
-                        <span>BET: ${bet}</span>
-                    </div>
-                </div>
+  return (
+    <div className="highnoon-page">
+      <div className="highnoon-screen">
+        {resultPopup.visible && (
+          <div className={`result-popout ${resultPopup.type}`}>
+            {resultPopup.text}
+          </div>
+        )}
+        <header className="highnoon-header">
+          <div>
+            <p className="highnoon-eyebrow">Balatro Side Table</p>
+            <h1>Cascade Slots</h1>
+            <p className="highnoon-sub">Tumbles, wild stars, and scatter trails.</p>
+          </div>
+          <div className="highnoon-bank">
+            <span>Balance</span>
+            <strong>${Number(user?.balance || 0).toFixed(2)}</strong>
+          </div>
+        </header>
 
-                <div className="revolver-grid">
-                    {grid.map((reel, i) => (
-                        <div key={i} className="chamber-column">
-                            {reel.map((sym, j) => (
-                                <div key={j} className={`chamber-cell ${spinning ? 'spinning' : ''} ${winLines.find(l => l.symbol === sym) ? 'bullet-hit' : ''}`}>
-                                    {renderSymbol(sym)}
-                                </div>
-                            ))}
-                        </div>
-                    ))}
-                </div>
+        <section className="highnoon-meta">
+          <div className="meta-card">
+            <span>Last Win</span>
+            <strong>${lastWin.toFixed(2)}</strong>
+          </div>
+          <div className="meta-card">
+            <span>Free Spins</span>
+            <strong>{freeSpins}</strong>
+          </div>
+          <div className="meta-card">
+            <span>Cascade Stage</span>
+            <strong>{cascadeStep || '-'}</strong>
+          </div>
+        </section>
 
-                <div className="control-bar">
-                    <div className="msg-display">{msg}</div>
-                    
-                    <div className="action-row">
-                        <div className="bet-adjust">
-                            <button onClick={() => setBet(Math.max(1, bet-1))} disabled={spinning || freeSpins > 0}>-</button>
-                            <input 
-                                type="number" 
-                                value={bet} 
-                                onChange={(e) => setBet(Math.max(1, Number(e.target.value)))}
-                                disabled={spinning || freeSpins > 0}
-                            />
-                            <button onClick={() => setBet(bet+1)} disabled={spinning || freeSpins > 0}>+</button>
-                        </div>
-                        
-                        <button className="fire-btn" onClick={() => spin(false)} disabled={spinning || freeSpins > 0}>
-                            {freeSpins > 0 ? 'DUELING...' : 'FIRE'}
-                        </button>
-                    </div>
-                </div>
+        <section className={`reel-board ${isBusy ? 'busy' : ''}`}>
+          {grid.map((reel, reelIndex) => (
+            <div key={reelIndex} className={`reel-column ${spinningColumns.includes(reelIndex) ? 'spinning' : ''}`}>
+              {reel.map((symbol, rowIndex) => {
+                const meta = symbolMeta[symbol] || symbolMeta['?'];
+                const hit = winningCells.has(`${reelIndex}-${rowIndex}`);
+                return (
+                  <div key={`${reelIndex}-${rowIndex}`} className={`reel-cell ${meta.className} ${hit ? 'hit' : ''}`}>
+                    <span className="cell-icon">{meta.icon}</span>
+                    <span className="cell-label">{meta.label}</span>
+                  </div>
+                );
+              })}
             </div>
-        </div>
-    );
+          ))}
+        </section>
+
+        <section className="highnoon-powerups">
+          <div className="power-card">
+            <span>Sheriff Wilds</span>
+            <strong>{powerups.sheriffCount || 0}</strong>
+          </div>
+          <div className="power-card">
+            <span>Scatters</span>
+            <strong>{powerups.scatterCount || 0}</strong>
+          </div>
+          <div className="power-card">
+            <span>Cascades</span>
+            <strong>{powerups.cascadeCount || 0}</strong>
+          </div>
+        </section>
+
+        <section className="highnoon-controls">
+          <div className="bet-controls">
+            <button onClick={() => setBetSafe(bet - 1)} disabled={isBusy}>-</button>
+            <input
+              type="number"
+              value={bet}
+              min="1"
+              onChange={(e) => setBetSafe(e.target.value)}
+              disabled={isBusy}
+            />
+            <button onClick={() => setBetSafe(bet + 1)} disabled={isBusy}>+</button>
+          </div>
+          <div className="quick-bets">
+            {quickBets.map((value) => (
+              <button key={value} onClick={() => setBet(value)} disabled={isBusy}>
+                ${value}
+              </button>
+            ))}
+          </div>
+          <button className="spin-trigger" onClick={spin} disabled={isBusy}>
+            {isBusy ? 'Resolving...' : freeSpins ? `Use Free Spin (${freeSpins})` : 'Spin'}
+          </button>
+        </section>
+
+        <footer className="highnoon-message">{message}</footer>
+
+        <section className="highnoon-lines">
+          <h3>Winning Lines</h3>
+          {!roundLines.length ? <p>No active line.</p> : roundLines.map((line, idx) => (
+            <div key={`${line.symbol}-${idx}`} className="line-row">
+              <span>{line.symbol}</span>
+              <span>{line.count} reels</span>
+              <span>x{line.multiplier}</span>
+              <span>${Number(line.win).toFixed(2)}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
 };
 
 export default HighNoonSlots;

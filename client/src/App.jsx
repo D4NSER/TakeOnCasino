@@ -15,7 +15,11 @@ import Plinko from './pages/Plinko';
 import Crash from './pages/Crash';
 import Limbo from './pages/Limbo';
 import HiLo from './pages/HiLo';
-import HighNoonSlots from './pages/HighNoonSlots';
+import VideoPoker from './pages/VideoPoker';
+import Wheel from './pages/Wheel';
+import Tower from './pages/Tower';
+import Keno from './pages/Keno';
+import Dice from './pages/Dice';
 import ErrorBoundary from './components/ErrorBoundary';
 import { useEffect } from 'react';
 import Logger from './utils/logger';
@@ -105,9 +109,29 @@ const AppContent = () => {
               <HiLo />
             </PrivateRoute>
           } />
-          <Route path="/game/highnoonslots" element={
+          <Route path="/game/video-poker" element={
             <PrivateRoute>
-              <HighNoonSlots />
+              <VideoPoker />
+            </PrivateRoute>
+          } />
+          <Route path="/game/wheel" element={
+            <PrivateRoute>
+              <Wheel />
+            </PrivateRoute>
+          } />
+          <Route path="/game/tower" element={
+            <PrivateRoute>
+              <Tower />
+            </PrivateRoute>
+          } />
+          <Route path="/game/keno" element={
+            <PrivateRoute>
+              <Keno />
+            </PrivateRoute>
+          } />
+          <Route path="/game/dice" element={
+            <PrivateRoute>
+              <Dice />
             </PrivateRoute>
           } />
           <Route path="/account" element={

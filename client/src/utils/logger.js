@@ -1,4 +1,4 @@
-import axios from 'axios';
+import api from '../api/client';
 
 const log = (event, details = {}) => {
     try {
@@ -7,7 +7,7 @@ const log = (event, details = {}) => {
         console.log(`[${event}]`, details);
         
         // Send to server
-        axios.post('http://localhost:3000/api/log', {
+        api.post('/log', {
             event,
             details,
             timestamp

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import SlotReel from '../components/SlotReel';
 import './Slots.css';
@@ -45,7 +45,7 @@ const Slots = () => {
     if (spinning) return;
     
     // Safety Checks
-    if (user.balance < bet) {
+    if ((user?.balance ?? 0) < bet) {
         setAutoSpinLeft(0);
         return; 
     }
@@ -69,9 +69,7 @@ const Slots = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post('http://localhost:3000/api/games/slots', { betAmount: bet }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.post('/games/slots', { betAmount: bet });
 
       const serverResult = res.data.result;
       const win = res.data.winAmount;

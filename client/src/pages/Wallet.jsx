@@ -1,11 +1,22 @@
 import React, { useState } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { STRIPE_PK } from '../config/env';
 
 // Initialize Stripe outside of component
-const stripePromise = loadStripe('pk_test_51SWkAC09oz4bNuB9RukRKkhiaKgSiq3sMOyl3ADZEUKeNPCdb4N487tWKG8zpNiAjpdvro8fi4a6JTJqTccB49Ro003Wv25u64');
+const stripePromise = STRIPE_PK ? loadStripe(STRIPE_PK) : null;
+
+const getApiErrorMessage = (error, fallback) =>
+  error?.response?.data?.error?.message || error?.response?.data?.error || error?.message || fallback;
+
+const createIdempotencyKey = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `deposit-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+};
 
 const CheckoutForm = ({ onSuccess }) => {
   const stripe = useStripe();
@@ -17,18 +28,19 @@ const CheckoutForm = ({ onSuccess }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!stripe || !elements) return;
+    if (!amount || Number(amount) <= 0) {
+      setError('Enter a valid deposit amount');
+      return;
+    }
 
     setProcessing(true);
     setError(null);
 
     try {
-      const token = localStorage.getItem('token');
-      
+      const idempotencyKey = createIdempotencyKey();
+
       // 1. Create Payment Intent
-      const { data: { clientSecret } } = await axios.post('http://localhost:3000/api/wallet/deposit-intent', 
-        { amount }, 
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const { data: { clientSecret } } = await api.post('/wallet/deposit-intent', { amount: Number(amount), idempotencyKey });
 
       // 2. Confirm Card Payment
       const result = await stripe.confirmCardPayment(clientSecret, {
@@ -43,16 +55,13 @@ const CheckoutForm = ({ onSuccess }) => {
       } else {
         if (result.paymentIntent.status === 'succeeded') {
           // 3. Confirm on Backend (Verify & Update Balance)
-          await axios.post('http://localhost:3000/api/wallet/confirm-deposit',
-            { paymentIntentId: result.paymentIntent.id },
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
+          await api.post('/wallet/confirm-deposit', { paymentIntentId: result.paymentIntent.id });
           onSuccess(amount);
           setProcessing(false);
         }
       }
     } catch (err) {
-      setError(err.response?.data?.error || err.message);
+      setError(getApiErrorMessage(err, 'Deposit failed'));
       setProcessing(false);
     }
   };
@@ -109,35 +118,28 @@ const CheckoutForm = ({ onSuccess }) => {
 };
 
 const Wallet = () => {
-  const { user, updateBalance } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [message, setMessage] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
 
-  const handleDepositSuccess = (amount) => {
+  const handleDepositSuccess = async (amount) => {
       setMessage(`Successfully deposited $${amount}!`);
-      // Simulating slight delay for context update if needed, but endpoint returns new balance
-      // We can force refresh or just assume for now. Ideally AuthContext exposes a refreshUser()
-      // Let's manually adding for UX
-      updateBalance(user.balance + amount); 
+      await refreshUser();
       setTimeout(() => setMessage(''), 3000);
   };
 
   const handleWithdraw = async () => {
       try {
-          const token = localStorage.getItem('token');
-          const res = await axios.post('http://localhost:3000/api/wallet/transaction', {
-              amount: Number(withdrawAmount),
-              type: 'WITHDRAW'
-          }, {
-              headers: { Authorization: `Bearer ${token}` }
-          });
-          
-          updateBalance(res.data.balance);
-          setMessage(`Withdrawal of $${withdrawAmount} processed!`);
-          setWithdrawAmount('');
-          setTimeout(() => setMessage(''), 3000);
+      await api.post('/wallet/transaction', {
+          amount: Number(withdrawAmount),
+          type: 'WITHDRAW'
+      });
+      await refreshUser();
+      setMessage(`Withdrawal of $${withdrawAmount} processed!`);
+      setWithdrawAmount('');
+      setTimeout(() => setMessage(''), 3000);
       } catch (error) {
-          setMessage('Error: ' + (error.response?.data?.error || 'Failed'));
+          setMessage(`Error: ${getApiErrorMessage(error, 'Failed')}`);
       }
   };
 
@@ -146,6 +148,12 @@ const Wallet = () => {
       <h1 style={{ marginBottom: '40px', textAlign: 'center', fontSize: '2.5rem' }}>
           My <span style={{ color: 'var(--accent-primary)' }}>Wallet</span>
       </h1>
+
+      {!stripePromise && (
+        <div className="card" style={{ marginBottom: '20px', border: '1px solid var(--danger)', color: 'var(--danger)' }}>
+          <strong>Stripe publishable key missing.</strong> Set VITE_STRIPE_PK in client/.env to enable deposits.
+        </div>
+      )}
       
       {/* Balance Card */}
       <div className="card" style={{ 
@@ -194,9 +202,15 @@ const Wallet = () => {
                   </div>
                   <div style={{ fontSize: '0.8rem', color: '#555', textAlign: 'center' }}>(Quick select coming soon)</div>
 
-                  <Elements stripe={stripePromise}>
-                      <CheckoutForm onSuccess={handleDepositSuccess} />
-                  </Elements>
+                  {stripePromise ? (
+                    <Elements stripe={stripePromise}>
+                        <CheckoutForm onSuccess={handleDepositSuccess} />
+                    </Elements>
+                  ) : (
+                    <div style={{ padding: '16px', border: '1px solid var(--danger)', borderRadius: '8px', color: 'var(--danger)' }}>
+                      Deposits disabled until Stripe key is configured.
+                    </div>
+                  )}
               </div>
           </div>
 

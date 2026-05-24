@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './Blackjack.css';
 
@@ -62,7 +62,7 @@ const Blackjack = () => {
     };
 
     const deal = async () => {
-        if (loading || bet > user.balance) return;
+        if (loading || bet > (user?.balance ?? 0)) return;
         setLoading(true);
         setStatus('ACTIVE');
         setOutcome(null);
@@ -71,10 +71,7 @@ const Blackjack = () => {
         triggerShake('light'); // Shake on deal start
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/blackjack/deal', { betAmount: bet }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await api.post('/games/blackjack/deal', { betAmount: bet });
             
             const data = res.data;
             setGameId(data.gameId);
@@ -100,10 +97,7 @@ const Blackjack = () => {
         if (type === 'hit' || type === 'double') triggerShake('light');
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/blackjack/action', { gameId, action: type }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await api.post('/games/blackjack/action', { gameId, action: type });
 
             const data = res.data;
             setPlayerHand(data.playerHand);
@@ -181,7 +175,7 @@ const Blackjack = () => {
                     <div className="outcome-text">
                         {outcome}
                         <div style={{ fontSize: '2rem', color: '#fff', textShadow: 'none', marginTop: '10px' }}>
-                            {status === 'PLAYER_WIN' ? `+$${bet * (outcome === 'VICTORY' ? 1 : 1.5)}` : ''}
+                            {outcome === 'VICTORY' ? `+$${bet}` : ''}
                         </div>
                     </div>
                 )}

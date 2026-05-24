@@ -1,0 +1,260 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.tower-page {
+  font-family: 'VT323', monospace;
+  color: #eaf0ff;
+  min-height: calc(100vh - 73px);
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  overflow: hidden;
+}
+
+.tower-scanlines {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.18) 50%),
+              linear-gradient(90deg,rgba(255,0,0,0.03),rgba(0,255,0,0.02),rgba(0,0,255,0.04));
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+  opacity: 0.22;
+  z-index: 0;
+}
+
+.tower-layout {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 16px 16px 0;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Panel ── */
+.tower-panel {
+  width: 220px;
+  flex-shrink: 0;
+  padding: 16px 14px;
+  background: linear-gradient(180deg, rgba(15,23,42,0.97), rgba(9,14,30,0.98));
+  border: 2px solid #1e293b;
+  border-right: none;
+  border-radius: 18px 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: calc(100vh - 100px);
+}
+
+.tower-panel-title span {
+  font-size: 2.2rem; font-weight: 900; color: #fbbf24;
+  letter-spacing: 0.06em; line-height: 1; display: block;
+}
+.tower-panel-title small {
+  font-size: 0.78rem; color: #60a5fa;
+  text-transform: uppercase; letter-spacing: 2px;
+}
+
+.t-ctrl { display: flex; flex-direction: column; gap: 7px; }
+.t-ctrl label {
+  font-size: 0.76rem; font-weight: 900; color: #93c5fd;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+
+.t-num-row { display: grid; grid-template-columns: 32px 1fr 32px; gap: 4px; }
+.t-num-row button {
+  background: #0f172a; border: 2px solid #334155; color: #e2e8f0;
+  border-radius: 8px; font-family: 'VT323', monospace; font-size: 1.3rem;
+  cursor: pointer; transition: border-color 0.15s; padding: 0;
+}
+.t-num-row button:hover:not(:disabled) { border-color: #60a5fa; }
+.t-num-row button:disabled { opacity: 0.38; cursor: not-allowed; }
+.t-num-row input {
+  background: #020617; border: 2px solid #334155; border-radius: 8px;
+  color: #f8fafc; text-align: center; font-family: 'VT323', monospace;
+  font-size: 1.2rem; padding: 6px 4px; min-width: 0;
+}
+.t-num-row input:disabled { opacity: 0.45; }
+
+.t-chips { display: flex; gap: 5px; }
+.tc {
+  flex: 1; padding: 6px 4px; background: #0f172a; border: 2px solid #334155;
+  color: #bfdbfe; border-radius: 8px; cursor: pointer; font-family: 'VT323', monospace;
+  font-size: 0.95rem; font-weight: 700; text-transform: capitalize; transition: all 0.13s;
+}
+.tc:hover:not(:disabled) { border-color: #60a5fa; }
+.tc.on { background: linear-gradient(180deg,#fbbf24,#f59e0b); border-color: #fbbf24; color: #1e293b; box-shadow: 0 3px 0 #b45309; }
+.tc:disabled { opacity: 0.38; cursor: not-allowed; }
+
+.t-mult-table { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; max-height: 260px; }
+.tmt-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px; }
+.tmt-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 6px;
+  font-size: 0.82rem; padding: 3px 6px; border-radius: 6px;
+  background: rgba(15,23,42,0.5); border: 1px solid transparent;
+}
+.tmt-row.tmt-current {
+  background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.4);
+}
+.tmt-floor { color: #64748b; }
+.tmt-mult  { color: #fbbf24; font-weight: 700; }
+.tmt-val   { color: #e2e8f0; }
+
+.t-balance {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #020617; border: 2px solid #334155; border-radius: 10px; padding: 8px 12px;
+  margin-top: auto;
+}
+.t-balance span { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; }
+.t-balance strong { font-size: 1.2rem; color: #fbbf24; }
+
+.t-error {
+  background: rgba(239,68,68,0.12); color: #fca5a5;
+  border: 1px solid rgba(239,68,68,0.35); padding: 8px 10px;
+  border-radius: 10px; font-size: 0.9rem;
+}
+
+/* ── Tower main board ── */
+.tower-main {
+  flex: 1; min-width: 0;
+  background: linear-gradient(180deg, rgba(9,14,30,0.97) 0%, rgba(6,10,22,0.98) 100%);
+  border: 2px solid #1e293b; border-left: none;
+  border-radius: 0 18px 18px 0;
+  display: flex; flex-direction: column;
+  padding: 16px 12px 12px;
+  gap: 0;
+  min-height: calc(100vh - 100px);
+}
+
+.tower-board {
+  flex: 1; display: flex; flex-direction: column; gap: 4px;
+  justify-content: flex-start;
+}
+
+.tower-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tower-row.row-active {
+  background: rgba(251,191,36,0.06);
+  border-color: rgba(251,191,36,0.3);
+  box-shadow: 0 0 12px rgba(251,191,36,0.08);
+}
+
+.tower-row-info {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 0.72rem;
+}
+.tri-floor { color: #475569; }
+.tri-mult  { color: #fbbf24; font-weight: 700; font-size: 0.82rem; }
+
+.tower-tiles {
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+}
+
+.tower-tile {
+  width: 52px; height: 44px;
+  border-radius: 10px;
+  font-size: 1.3rem;
+  font-family: 'VT323', monospace;
+  cursor: pointer;
+  border: 2px solid #1e293b;
+  background: rgba(15,23,42,0.7);
+  color: #475569;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.ts-active {
+  border-color: #fbbf24; color: #fbbf24;
+  background: rgba(251,191,36,0.08);
+  cursor: pointer;
+  animation: tilePulse 1.2s ease-in-out infinite;
+}
+.ts-active:hover:not(:disabled) {
+  background: rgba(251,191,36,0.18);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(251,191,36,0.3);
+}
+
+@keyframes tilePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.3); }
+  50%       { box-shadow: 0 0 0 6px rgba(251,191,36,0); }
+}
+
+.ts-safe    { border-color: #10b981; background: rgba(16,185,129,0.12); color: #34d399; cursor: default; }
+.ts-bust    { border-color: #ef4444; background: rgba(239,68,68,0.18); cursor: default; animation: busted 0.4s ease-out; }
+.ts-trap    { border-color: #7f1d1d; background: rgba(127,29,29,0.18); color: #ef4444; cursor: default; }
+.ts-passed  { border-color: #1e3a5f; background: rgba(16,185,129,0.05); color: #334155; cursor: default; }
+.ts-future  { border-color: #0f172a; background: rgba(15,23,42,0.4); color: #1e293b; cursor: default; }
+.ts-idle    { border-color: #0f172a; background: rgba(15,23,42,0.3); cursor: default; }
+
+@keyframes busted {
+  0%  { transform: scale(1); }
+  40% { transform: scale(1.15); background: rgba(239,68,68,0.4); }
+  100%{ transform: scale(1); }
+}
+
+/* ── Action bar ── */
+.tower-actions {
+  padding-top: 12px;
+  border-top: 1px solid #1e293b;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+
+.t-potential {
+  font-size: 0.9rem; color: #94a3b8;
+}
+
+.t-btn {
+  width: 100%; max-width: 320px;
+  padding: 12px 0;
+  border-radius: 12px;
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+}
+.t-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.t-btn-start {
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  border: 3px solid #0b0f17;
+  border-bottom-width: 5px;
+  color: #1e293b;
+  box-shadow: 0 5px 0 #92400e;
+}
+.t-btn-start:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; box-shadow: 0 2px 0 #92400e; }
+
+.t-btn-cashout {
+  background: linear-gradient(180deg, #10b981, #059669);
+  border: 3px solid #0b0f17;
+  border-bottom-width: 5px;
+  color: #fff;
+  box-shadow: 0 5px 0 #065f46;
+}
+.t-btn-cashout:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; box-shadow: 0 2px 0 #065f46; }
+
+.t-outcome {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 1.5rem; font-weight: 900; padding: 10px 0;
+}
+.t-outcome.bust { color: #f87171; }
+.t-outcome.won  { color: #34d399; }
+
+@media (max-width: 700px) {
+  .tower-layout { flex-direction: column; padding: 12px; }
+  .tower-panel { width: 100%; border: 2px solid #1e293b; border-radius: 18px; min-height: auto; }
+  .tower-main { border: 2px solid #1e293b; border-radius: 18px; min-height: 60vh; }
+  .tower-tile { width: 44px; height: 38px; font-size: 1.1rem; }
+}

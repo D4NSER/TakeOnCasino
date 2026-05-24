@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './Crash.css';
 
@@ -46,7 +46,7 @@ const Crash = () => {
 
     const startGame = async () => {
         if (gameState === 'running') return;
-        if (user.balance < bet) return;
+        if ((user?.balance ?? 0) < bet) return;
 
         setMultiplier(1.0);
         multiplierRef.current = 1.0;
@@ -55,11 +55,7 @@ const Crash = () => {
         particlesRef.current = [];
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/crash/start', 
-                { betAmount: Number(betRef.current) },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/crash/start', { betAmount: Number(betRef.current) });
 
             updateBalance(res.data.newBalance);
             crashPointRef.current = res.data.crashPoint;
@@ -85,11 +81,7 @@ const Crash = () => {
         const currentMult = multiplierRef.current;
         
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/crash/cashout', 
-                { multiplier: currentMult },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/crash/cashout', { multiplier: currentMult });
 
             updateBalance(res.data.newBalance);
             setLastWin(res.data.win);

@@ -58,6 +58,7 @@ model Transaction {
   userId    Int
   amount    Float
   type      String   // DEPOSIT, WITHDRAW, BET, WIN
+  paymentIntentId String? @unique
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
 }

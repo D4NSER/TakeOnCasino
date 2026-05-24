@@ -1,43 +1,53 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const prisma = require('../utils/prisma');
+const { prisma } = require('../utils/prisma');
+const config = require('../config');
+const { badRequest, notFound } = require('../helpers/errors');
 
-const register = async (req, res) => {
+const signToken = (user) => jwt.sign({ userId: user.id }, config.JWT_SECRET, { expiresIn: '1d' });
+
+const register = async (req, res, next) => {
   const { username, password } = req.body;
   try {
+    const existing = await prisma.user.findUnique({ where: { username } });
+    if (existing) throw badRequest('USER_EXISTS', 'Username already exists');
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: { username, password: hashedPassword },
-    });
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const user = await prisma.user.create({ data: { username, password: hashedPassword, balance: 0 } });
+    const token = signToken(user);
     res.json({ token, user: { id: user.id, username: user.username, balance: user.balance } });
   } catch (error) {
-    res.status(400).json({ error: 'Username already exists' });
+    error.code = error.code || 'AUTH_REGISTER_FAILED';
+    next(error);
   }
 };
 
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   const { username, password } = req.body;
   try {
     const user = await prisma.user.findUnique({ where: { username } });
-    if (!user) return res.status(400).json({ error: 'Invalid credentials' });
+    if (!user) throw badRequest('INVALID_CREDENTIALS', 'Invalid credentials');
+
     const valid = await bcrypt.compare(password, user.password);
-    if (!valid) return res.status(400).json({ error: 'Invalid credentials' });
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    if (!valid) throw badRequest('INVALID_CREDENTIALS', 'Invalid credentials');
+
+    const token = signToken(user);
     res.json({ token, user: { id: user.id, username: user.username, balance: user.balance } });
   } catch (error) {
-    res.status(500).json({ error: 'Login failed' });
+    error.code = error.code || 'AUTH_LOGIN_FAILED';
+    next(error);
   }
 };
 
-const getMe = async (req, res) => {
-    try {
-        const user = await prisma.user.findUnique({ where: { id: req.userId } });
-        if (!user) return res.status(404).json({ error: 'User not found' });
-        res.json({ user: { id: user.id, username: user.username, balance: user.balance } });
-    } catch (error) {
-        res.status(500).json({ error: 'Error fetching user' });
-    }
-}
+const getMe = async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user) throw notFound('USER_NOT_FOUND', 'User not found');
+    res.json({ user: { id: user.id, username: user.username, balance: user.balance } });
+  } catch (error) {
+    error.code = error.code || 'AUTH_ME_FAILED';
+    next(error);
+  }
+};
 
 module.exports = { register, login, getMe };

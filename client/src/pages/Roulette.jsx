@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import RouletteWheel from '../components/RouletteWheel';
 import RouletteTable from '../components/RouletteTable';
@@ -63,12 +63,7 @@ const Roulette = () => {
         triggerShake('light');
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/roulette', { 
-                bets
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await api.post('/games/roulette', { bets });
 
             // Start animation with result
             // Note: We need to pass the result to the Wheel component to stop at the right number

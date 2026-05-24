@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './BalatroSpin.css';
 
@@ -11,6 +11,7 @@ const BalatroSpin = () => {
     const [spinning, setSpinning] = useState(false);
     const [winData, setWinData] = useState(null);
     const [shake, setShake] = useState('');
+    const [error, setError] = useState('');
 
     // Auto Spin States
     const [autoSpinLeft, setAutoSpinLeft] = useState(0);
@@ -42,11 +43,17 @@ const BalatroSpin = () => {
 
     const spin = async () => {
         if (spinning) return;
-        
-        if (user.balance < bet) {
-            setAutoSpinLeft(0);
+        const wager = Number(bet);
+        if (!wager || wager <= 0) {
+            setError('Enter a bet greater than 0');
             return;
         }
+        if (user.balance < wager) {
+            setAutoSpinLeft(0);
+            setError('Insufficient balance');
+            return;
+        }
+        setError('');
 
         // Auto Spin Stop Checks
         if (autoSpinLeft > 0 && autoConfig.stopLoss_balance > 0 && user.balance <= autoConfig.stopLoss_balance) {
@@ -67,14 +74,11 @@ const BalatroSpin = () => {
 
         // Visual "Rolling" Effect
         const interval = setInterval(() => {
-            setGrid(prev => prev.map(row => row.map(() => ['♠','♣','♥','♦','J','Q','K','A'][Math.floor(Math.random()*8)])));
+            setGrid(prev => prev.map(row => row.map(() => ['♠','♣','♥','♦','J','Q','K','A','🃏'][Math.floor(Math.random()*9)])));
         }, 100);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/balatro-spin', { betAmount: bet }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await api.post('/games/balatro-spin', { betAmount: wager });
 
             const data = res.data;
             
@@ -89,6 +93,9 @@ const BalatroSpin = () => {
                 if (data.totalWin > 0) {
                     setShake('shake-heavy');
                     setTimeout(() => setShake(''), 600);
+                } else if (data.consolation) {
+                    setShake('shake-light');
+                    setTimeout(() => setShake(''), 400);
                 }
 
             }, 1000); // 1s spin time
@@ -163,6 +170,7 @@ const BalatroSpin = () => {
             <div className="retro-header" style={{ marginTop: '20px' }}>
                 <h1 style={{ color: '#3b82f6', fontSize: '3rem', margin: 0 }}>BALATRO SPIN 6x6</h1>
             </div>
+            {error && <div className="error-banner">⚠️ {error}</div>}
 
             <div className="balatro-container">
                 {/* Left: Jokers */}
@@ -200,10 +208,10 @@ const BalatroSpin = () => {
                 {/* Right: Stats (Win Log) */}
                 <div className="joker-zone">
                      <h3 style={{color:'#fff', textAlign:'center'}}>ROUND STATS</h3>
-                     {winData && winData.totalWin > 0 ? (
-                         <div style={{ background: '#10b981', padding: '10px', borderRadius: '8px', color: '#000', animation: 'popIn 0.3s' }}>
-                             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>${winData.totalWin}</div>
-                             <div style={{ fontSize: '0.8rem' }}>TOTAL WIN</div>
+                     {winData ? (
+                         <div style={{ background: winData.consolation ? '#fbbf24' : '#10b981', padding: '10px', borderRadius: '8px', color: '#000', animation: 'popIn 0.3s' }}>
+                             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>${winData.totalWin.toFixed(2)}</div>
+                             <div style={{ fontSize: '0.8rem' }}>{winData.consolation ? 'CONSOLATION' : 'TOTAL WIN'}</div>
                          </div>
                      ) : (
                          <div style={{ color: '#555', textAlign: 'center' }}>NO WINS</div>

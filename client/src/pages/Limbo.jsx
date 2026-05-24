@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './Limbo.css';
 
@@ -15,14 +15,19 @@ const Limbo = () => {
     const [displayNumber, setDisplayNumber] = useState(null);
     const [history, setHistory] = useState([]);
     const rollIntervalRef = useRef(null);
+    const revealIntervalRef = useRef(null);
+    const revealTimeoutRef = useRef(null);
 
     // Calculate win chance based on target multiplier
     const winChance = Math.min(99, Math.floor((0.99 / targetMultiplier) * 100));
 
     const play = async () => {
         if (rolling) return;
-        if (user.balance < bet) return;
-        if (targetMultiplier < 1.01) return;
+        const wager = Number(bet);
+        const target = Number(targetMultiplier);
+        if (!wager || wager <= 0) return;
+        if (user.balance < wager) return;
+        if (target < 1.01) return;
 
         setRolling(true);
         setResult(null);
@@ -43,25 +48,22 @@ const Limbo = () => {
         }, 50);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/limbo', 
-                { betAmount: Number(bet), targetMultiplier: Number(targetMultiplier) },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/limbo', { betAmount: Number(bet), targetMultiplier: Number(targetMultiplier) });
 
             // Wait for animation, then reveal
-            setTimeout(() => {
+            revealTimeoutRef.current = setTimeout(() => {
                 clearInterval(rollIntervalRef.current);
-                
+
                 // Slow reveal animation
                 const finalResult = res.data.result;
                 let stepCount = 0;
-                const revealInterval = setInterval(() => {
+                revealIntervalRef.current = setInterval(() => {
                     stepCount++;
                     if (stepCount < 10) {
                         setDisplayNumber((Math.random() * finalResult * 1.5 + 0.5).toFixed(2));
                     } else {
-                        clearInterval(revealInterval);
+                        clearInterval(revealIntervalRef.current);
+                        revealIntervalRef.current = null;
                         setDisplayNumber(finalResult.toFixed(2));
                         setResult(finalResult);
                         setWon(res.data.won);
@@ -95,6 +97,8 @@ const Limbo = () => {
     useEffect(() => {
         return () => {
             if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
+            if (revealIntervalRef.current) clearInterval(revealIntervalRef.current);
+            if (revealTimeoutRef.current) clearTimeout(revealTimeoutRef.current);
         };
     }, []);
 

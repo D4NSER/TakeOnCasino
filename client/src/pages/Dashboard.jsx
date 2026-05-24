@@ -241,13 +241,53 @@ const Dashboard = () => {
               />
             </div>
             <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
-              <GameCard 
-                title="High Noon Slots 🤠" 
-                description="Red Dead Western Action." 
-                path="/game/highnoonslots" 
-                icon="🤠" 
-                color="#cda434"
-                gradient="radial-gradient(circle at top right, #cda434, transparent)"
+              <GameCard
+                title="Video Poker"
+                description="Jacks or Better — hold, draw, win."
+                path="/game/video-poker"
+                icon="🂡"
+                color="#a78bfa"
+                gradient="radial-gradient(circle at top right, #a78bfa, transparent)"
+              />
+            </div>
+            <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
+              <GameCard
+                title="Wheel of Fortune"
+                description="Spin the wheel, hit big multipliers."
+                path="/game/wheel"
+                icon="🎡"
+                color="#fbbf24"
+                gradient="radial-gradient(circle at top right, #fbbf24, transparent)"
+              />
+            </div>
+            <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
+              <GameCard
+                title="Tower"
+                description="Climb floors, dodge traps, cash out."
+                path="/game/tower"
+                icon="🏗️"
+                color="#10b981"
+                gradient="radial-gradient(circle at top right, #10b981, transparent)"
+              />
+            </div>
+            <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
+              <GameCard
+                title="Keno"
+                description="Pick your lucky numbers and win."
+                path="/game/keno"
+                icon="🎱"
+                color="#3b82f6"
+                gradient="radial-gradient(circle at top right, #3b82f6, transparent)"
+              />
+            </div>
+            <div style={{ minWidth: '300px', flex: '1 1 300px', maxWidth: '400px' }}>
+              <GameCard
+                title="Dice"
+                description="Roll two dice, bet on the outcome."
+                path="/game/dice"
+                icon="🎲"
+                color="#ef4444"
+                gradient="radial-gradient(circle at top right, #ef4444, transparent)"
               />
             </div>
           </div>

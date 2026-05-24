@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
 :root {
   /* Premium Dark Theme Palette */
   --bg-primary: #0f172a;
@@ -23,6 +25,7 @@
   
   /* Typography */
   --font-main: 'Inter', sans-serif;
+  --font-action: 'VT323', 'JetBrains Mono', 'Space Mono', 'Menlo', monospace;
 }
 
 body {
@@ -36,6 +39,16 @@ body {
     radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 20%),
     radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 20%);
   min-height: 100vh;
+}
+
+button {
+  font-family: var(--font-action);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 /* Utilities */
@@ -53,6 +66,7 @@ body {
   cursor: pointer;
   transition: all 0.3s ease;
   font-size: 1rem;
+  font-family: var(--font-action);
 }
 
 .btn-primary {

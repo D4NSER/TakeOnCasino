@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 
 const AuthContext = createContext();
 
@@ -10,25 +10,23 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      axios.get('http://localhost:3000/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      .then(res => setUser(res.data.user))
-      .catch(() => localStorage.removeItem('token'))
-      .finally(() => setLoading(false));
+      api.get('/auth/me')
+        .then(res => setUser(res.data.user))
+        .catch(() => localStorage.removeItem('token'))
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
   }, []);
 
   const login = async (username, password) => {
-    const res = await axios.post('http://localhost:3000/api/auth/login', { username, password });
+    const res = await api.post('/auth/login', { username, password });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
   };
 
   const register = async (username, password) => {
-    const res = await axios.post('http://localhost:3000/api/auth/register', { username, password });
+    const res = await api.post('/auth/register', { username, password });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
   };
@@ -48,8 +46,22 @@ export const AuthProvider = ({ children }) => {
       }
   }
 
+  const refreshUser = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+    try {
+      const res = await api.get('/auth/me');
+      setUser(res.data.user);
+      return res.data.user;
+    } catch (e) {
+      localStorage.removeItem('token');
+      setUser(null);
+      return null;
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading, updateBalance }}>
+    <AuthContext.Provider value={{ user, login, register, logout, loading, updateBalance, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

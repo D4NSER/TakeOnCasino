@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './HiLo.css';
 
@@ -14,18 +14,16 @@ const HiLo = () => {
     const [potentialWin, setPotentialWin] = useState(0);
     const [history, setHistory] = useState([]);
     const [lastWin, setLastWin] = useState(null);
+    const [loading, setLoading] = useState(false);
     const [shake, setShake] = useState(false);
     const [drawnCard, setDrawnCard] = useState(null);
 
     const startGame = async () => {
-        if (user.balance < bet) return;
+        if (loading || (user?.balance ?? 0) < bet) return;
+        setLoading(true);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/hilo/start', 
-                { betAmount: Number(bet) },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/hilo/start', { betAmount: Number(bet) });
 
             updateBalance(res.data.newBalance);
             setCurrentCard(res.data.currentCard);
@@ -38,18 +36,17 @@ const HiLo = () => {
 
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 
     const guess = async (direction) => {
-        if (gameState !== 'playing') return;
+        if (gameState !== 'playing' || loading) return;
+        setLoading(true);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/hilo/guess', 
-                { guess: direction },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/hilo/guess', { guess: direction });
 
             setDrawnCard(res.data.currentCard || res.data.drawnCard);
 
@@ -66,17 +63,17 @@ const HiLo = () => {
 
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 
     const cashout = async () => {
-        if (gameState !== 'playing') return;
+        if (gameState !== 'playing' || loading) return;
+        setLoading(true);
 
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.post('http://localhost:3000/api/games/hilo/cashout', {},
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            const res = await api.post('/games/hilo/cashout', {});
 
             updateBalance(res.data.newBalance);
             setLastWin(res.data.win);
@@ -86,6 +83,8 @@ const HiLo = () => {
 
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -135,11 +134,11 @@ const HiLo = () => {
 
                 {gameState === 'playing' && (
                     <div className="hilo-actions">
-                        <button className="hilo-guess-btn higher" onClick={() => guess('higher')}>
+                        <button className="hilo-guess-btn higher" onClick={() => guess('higher')} disabled={loading}>
                             HIGHER
                             <span className="chance">{higherChance}%</span>
                         </button>
-                        <button className="hilo-guess-btn lower" onClick={() => guess('lower')}>
+                        <button className="hilo-guess-btn lower" onClick={() => guess('lower')} disabled={loading}>
                             LOWER
                             <span className="chance">{lowerChance}%</span>
                         </button>
@@ -195,7 +194,7 @@ const HiLo = () => {
                         DEAL
                     </button>
                 ) : (
-                    <button className="hilo-btn cashout" onClick={cashout}>
+                    <button className="hilo-btn cashout" onClick={cashout} disabled={loading}>
                         CASH OUT<br/>${potentialWin.toFixed(2)}
                     </button>
                 )}

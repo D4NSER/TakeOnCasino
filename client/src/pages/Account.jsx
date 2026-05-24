@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/client';
 import { 
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, AreaChart, Area, BarChart, Bar, Legend
@@ -13,10 +13,7 @@ const Account = () => {
 
     const fetchStats = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.get('http://localhost:3000/api/user/stats', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const res = await api.get('/user/stats');
             setStats(res.data);
             if (loading) setLoading(false);
         } catch (err) {

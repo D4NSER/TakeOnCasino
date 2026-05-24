@@ -1,0 +1,7 @@
+module.exports = {
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAW: 'WITHDRAW',
+  BET: 'BET',
+  WIN: 'WIN',
+  STRIPE_DEPOSIT: 'STRIPE_DEPOSIT',
+};
